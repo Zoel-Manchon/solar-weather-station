@@ -1,0 +1,39 @@
+[project]
+name = "solar-weather-station"
+version = "0.1.0"
+description = "Self-powered ESP32 weather station — hexagonal architecture, sensor simulation first, hardware-ready ports"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Zoel Manchón" }]
+
+dependencies = []
+
+[project.optional-dependencies]
+mqtt = ["paho-mqtt>=2.0"]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["station*", "runner*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B"]
+ignore = [
+  "UP031",  # % formatting kept on purpose: MicroPython-friendly core
+]
+
+[tool.ruff.lint.per-file-ignores]
+"station/domain/*" = ["UP"]       # no modern-typing upgrades in ESP32-bound code
+"station/application/*" = ["UP"]

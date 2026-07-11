@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sws-tab",
+    "type": "tab",
+    "label": "SWS \u00b7 MQTT \u2192 InfluxDB",
+    "info": "Requires palette: node-red-contrib-influxdb (Menu \u2192 Manage palette \u2192 Install)"
+  },
+  {
+    "id": "sws-mqtt-in",
+    "type": "mqtt in",
+    "z": "sws-tab",
+    "name": "weather/+/state",
+    "topic": "weather/+/state",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "sws-broker",
+    "x": 140,
+    "y": 120,
+    "wires": [
+      [
+        "sws-shape"
+      ]
+    ]
+  },
+  {
+    "id": "sws-shape",
+    "type": "function",
+    "z": "sws-tab",
+    "name": "frame \u2192 influx point",
+    "func": "const f = msg.payload;\nconst fields = {};\nfor (const [name, r] of Object.entries(f.readings)) {\n  fields[name] = r.v;\n}\nfields.seq = f.seq;\nmsg.payload = [fields, { device_id: f.device_id }];\n// NOTE(sim): InfluxDB stamps on arrival so accelerated sims (--speed N)\n// chart correctly in 'last X minutes'. For real hardware, restore:\n// msg.timestamp = new Date(f.ts * 1000);\nreturn msg;",
+    "outputs": 1,
+    "x": 380,
+    "y": 120,
+    "wires": [
+      [
+        "sws-influx"
+      ]
+    ]
+  },
+  {
+    "id": "sws-influx",
+    "type": "influxdb out",
+    "z": "sws-tab",
+    "influxdb": "sws-influxdb",
+    "name": "weather bucket",
+    "measurement": "telemetry",
+    "precision": "",
+    "retentionPolicy": "",
+    "database": "",
+    "retentionPolicyV18Flux": "",
+    "org": "sws",
+    "bucket": "weather",
+    "x": 620,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "sws-broker",
+    "type": "mqtt-broker",
+    "name": "mosquitto",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "nodered-sws",
+    "autoConnect": true,
+    "protocolVersion": "5",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "sws-influxdb",
+    "type": "influxdb",
+    "hostname": "localhost",
+    "port": "8086",
+    "protocol": "http",
+    "database": "weather",
+    "name": "influxdb2",
+    "usetls": false,
+    "influxdbVersion": "2.0",
+    "url": "http://localhost:8086",
+    "rejectUnauthorized": false
+  }
+]
