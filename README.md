@@ -25,21 +25,82 @@ Runs on an 18650 cell and a small solar panel.
 
 ## Architecture
 
-```
-             ┌──────────────────────── station (hexagon) ────────────────────────┐
-             │                                                                    │
-  sensors ──▶│  adapters/sim ──┐                                 ┌── codec ──┐    │
-  (sim|hw)   │  adapters/hw ───┼──▶ SensorPort ─▶ application ──▶│ CodecPort │──▶ │──▶ TransportPort
-             │                 │     PowerPort     CollectTelemetry  (json│bin)   │      │
-             │   power ────────┘     ClockPort     DutyCycleScheduler             │      ├─ console
-             │                                                                    │      ├─ mqtt  (sim phase)
-             └────────────────────────────────────────────────────────────────────┘      └─ lora  (hw phase)
-                                                                                              │
-                                                              gateway (LoRa→MQTT) ◀──────────┘
-                                                                    │
-                                          mosquitto ─▶ Node-RED ─▶ InfluxDB ─▶ Grafana
+```mermaid
+flowchart LR
+
+    subgraph STATION["Weather Station"]
+        direction LR
+
+        subgraph ADAPTERS["Input Adapters"]
+            direction TB
+            SIM["Simulated Sensors"]
+            HW["Hardware Sensors"]
+            POWER["Power System"]
+            CLOCK["System Clock"]
+        end
+
+        subgraph PORTS["Inbound Ports"]
+            direction TB
+            SENSOR_PORT["SensorPort"]
+            POWER_PORT["PowerPort"]
+            CLOCK_PORT["ClockPort"]
+        end
+
+        subgraph APPLICATION["Application Core"]
+            direction TB
+            COLLECT["CollectTelemetry"]
+            SCHEDULER["DutyCycleScheduler"]
+        end
+
+        subgraph OUTPUT["Outbound Ports"]
+            direction TB
+            CODEC["CodecPort"]
+            TRANSPORT["TransportPort"]
+        end
+
+        SIM --> SENSOR_PORT
+        HW --> SENSOR_PORT
+        POWER --> POWER_PORT
+        CLOCK --> CLOCK_PORT
+
+        SENSOR_PORT --> COLLECT
+        POWER_PORT --> COLLECT
+        CLOCK_PORT --> SCHEDULER
+        SCHEDULER --> COLLECT
+
+        COLLECT --> CODEC
+        CODEC --> TRANSPORT
+    end
+
+    subgraph TRANSPORTS["Transport Adapters"]
+        direction TB
+        CONSOLE["Console"]
+        MQTT["MQTT"]
+        LORA["LoRa"]
+    end
+
+    TRANSPORT --> CONSOLE
+    TRANSPORT --> MQTT
+    TRANSPORT --> LORA
+
+    LORA --> GATEWAY["LoRa to MQTT Gateway"]
+
+    subgraph TELEMETRY["Telemetry Pipeline"]
+        direction LR
+        MOSQUITTO["Mosquitto"]
+        NODE_RED["Node-RED"]
+        INFLUXDB["InfluxDB"]
+        GRAFANA["Grafana"]
+    end
+
+    MQTT --> MOSQUITTO
+    GATEWAY --> MOSQUITTO
+    MOSQUITTO --> NODE_RED
+    NODE_RED --> INFLUXDB
+    INFLUXDB --> GRAFANA
 ```
 
+The simulation phase uses the MQTT adapter directly, while the hardware phase sends telemetry over LoRa through the gateway.
 The hexagon's rules are **enforced by tests**, not by convention:
 
 - `domain/` and `application/` import zero adapters, zero third-party libs,
