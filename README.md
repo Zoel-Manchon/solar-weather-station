@@ -1,11 +1,5 @@
 # ☀️ solar-weather-station
 
-![status](https://img.shields.io/badge/status-WIP-f59e0b?style=flat-square&labelColor=0d1117)
-![python](https://img.shields.io/badge/python-3.10%2B-3b82f6?style=flat-square&labelColor=0d1117)
-![arch](https://img.shields.io/badge/architecture-hexagonal-8b5cf6?style=flat-square&labelColor=0d1117)
-![target](https://img.shields.io/badge/target-ESP32%20%2B%20MicroPython-10b981?style=flat-square&labelColor=0d1117)
-![tests](https://img.shields.io/badge/tests-43%20passing-22c55e?style=flat-square&labelColor=0d1117)
-![license](https://img.shields.io/badge/license-MIT-64748b?style=flat-square&labelColor=0d1117)
 
 **Self-powered ESP32 weather station** — BME280 · BH1750 · PMS5003 · rain sensor,
 reporting over LoRa P2P to a gateway, then **MQTT → Node-RED → InfluxDB → Grafana**.
