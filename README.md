@@ -1,5 +1,12 @@
 # ☀️ solar-weather-station
 
+[![CI](https://github.com/Zoel-Manchon/solar-weather-station/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Zoel-Manchon/solar-weather-station/actions/workflows/ci.yml)
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=flat-square&logo=espressif&logoColor=white)
+![LoRa P2P](https://img.shields.io/badge/LoRa-P2P-E8B339?style=flat-square)
+![Node-RED](https://img.shields.io/badge/Node--RED-8F0000?style=flat-square&logo=nodered&logoColor=white)
+![InfluxDB](https://img.shields.io/badge/InfluxDB-22ADF6?style=flat-square&logo=influxdb&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white)
+![license MIT](https://img.shields.io/badge/license-MIT-2A3340?style=flat-square)
 
 **Self-powered ESP32 weather station** — BME280 · BH1750 · PMS5003 · rain sensor,
 reporting over LoRa P2P to a gateway, then **MQTT → Node-RED → InfluxDB → Grafana**.
